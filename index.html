@@ -1,0 +1,248 @@
+<body>
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&family=Orbitron:wght@400;700&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+/* ================= GLOBAL STYLES ================= */
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(-45deg, #1e3c72, #2a5298, #6dd5ed, #2193b0);
+    background-size: 400% 400%;
+    animation: gradientMove 10s ease infinite;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+/* Animated background */
+@keyframes gradientMove {
+    0% {background-position: 0% 50%;}
+    50% {background-position: 100% 50%;}
+    100% {background-position: 0% 50%;}
+}
+
+/* ================= BANNER ================= */
+.banner {
+    background: rgba(0,0,0,0.6);
+    padding: 30px;
+    border-radius: 20px;
+    width: 520px;
+    box-shadow: 0 0 40px rgba(0,0,0,0.6);
+    text-align: center;
+    backdrop-filter: blur(12px);
+}
+
+/* Title */
+h1 {
+    font-family: 'Orbitron', sans-serif;
+    margin-bottom: 5px;
+}
+
+/* Subtitle */
+.subtitle {
+    font-size: 13px;
+    opacity: 0.8;
+    margin-bottom: 15px;
+}
+
+/* ================= INPUT ================= */
+input {
+    width: 85%;
+    padding: 12px;
+    border-radius: 12px;
+    border: none;
+    margin-bottom: 15px;
+    outline: none;
+    font-size: 14px;
+}
+
+/* ================= BUTTONS ================= */
+button {
+    margin: 5px;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+button:hover {
+    transform: scale(1.1);
+}
+
+/* Button colors */
+.add-btn { background: #00c9a7; color: black; }
+.font-btn { background: #ffb347; color: black; }
+.bold-btn { background: #ff5e78; color: white; }
+.reset-btn { background: #999; color: white; }
+
+/* ================= LIST ================= */
+ul {
+    list-style: none;
+    padding: 0;
+    margin-top: 15px;
+}
+
+/* List items */
+li {
+    background: rgba(255,255,255,0.1);
+    margin: 6px 0;
+    padding: 10px;
+    border-radius: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: 0.3s;
+}
+
+li:hover {
+    background: rgba(255,255,255,0.25);
+}
+
+/* Delete button */
+.delete-btn {
+    background: crimson;
+    border: none;
+    color: white;
+    padding: 5px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+/* Empty message */
+.empty {
+    opacity: 0.7;
+    font-size: 13px;
+    margin-top: 10px;
+}
+</style>
+
+<div class="banner">
+    <h1>🌍 My Lifetime Goals</h1>
+    <div class="subtitle">Things I want to explore, achieve, and experience</div>
+
+    <!-- Input -->
+    <input type="text" id="itemInput" placeholder="Type your goal and press ENTER...">
+
+    <!-- Buttons -->
+    <div>
+        <button class="add-btn" onclick="addItem()">➕ Add</button>
+        <button class="font-btn" onclick="changeFont()">🎨 Font</button>
+        <button class="bold-btn" onclick="toggleBold()">💪 Bold</button>
+        <button class="reset-btn" onclick="resetList()">🔄 Reset</button>
+    </div>
+
+    <!-- List -->
+    <ul id="goalList"></ul>
+    <div id="emptyMsg" class="empty">No goals yet... start adding!</div>
+</div>
+
+<script>
+/* ================= INITIAL DATA ================= */
+const defaultItems = [
+    "Travel to Japan 🇯🇵",
+    "Learn a new language 🗣️",
+    "Start my own business 💼"
+];
+
+/* ================= LOAD DEFAULT ITEMS ================= */
+function loadDefault() {
+    let list = document.getElementById("goalList");
+    list.innerHTML = "";
+
+    defaultItems.forEach(item => createItem(item));
+
+    updateEmptyState();
+}
+
+/* ================= CREATE ITEM ================= */
+function createItem(text) {
+    let li = document.createElement("li");
+
+    let span = document.createElement("span");
+    span.textContent = text;
+
+    let delBtn = document.createElement("button");
+    delBtn.textContent = "✖";
+    delBtn.className = "delete-btn";
+
+    /* Delete functionality */
+    delBtn.onclick = function () {
+        li.remove();
+        updateEmptyState();
+    };
+
+    li.appendChild(span);
+    li.appendChild(delBtn);
+
+    document.getElementById("goalList").appendChild(li);
+}
+
+/* ================= ADD ITEM ================= */
+function addItem() {
+    let input = document.getElementById("itemInput");
+    let value = input.value.trim();
+
+    if (value === "") {
+        alert("Please enter a goal first!");
+        return;
+    }
+
+    createItem(value);
+    input.value = "";
+
+    updateEmptyState();
+}
+
+/* ENTER KEY SUPPORT */
+document.getElementById("itemInput").addEventListener("keypress", function(e) {
+    if (e.key === "Enter") addItem();
+});
+
+/* ================= FONT SWITCH ================= */
+let fonts = ["Poppins", "Orbitron", "Playfair Display"];
+let fontIndex = 0;
+
+function changeFont() {
+    fontIndex = (fontIndex + 1) % fonts.length;
+    document.getElementById("goalList").style.fontFamily = fonts[fontIndex];
+}
+
+/* ================= BOLD TOGGLE ================= */
+let isBold = false;
+
+function toggleBold() {
+    let items = document.querySelectorAll("#goalList li span");
+    isBold = !isBold;
+
+    items.forEach(item => {
+        item.style.fontWeight = isBold ? "bold" : "normal";
+    });
+}
+
+/* ================= RESET ================= */
+function resetList() {
+    loadDefault();
+    document.getElementById("goalList").style.fontFamily = "Poppins";
+    isBold = false;
+    fontIndex = 0;
+}
+
+/* ================= EMPTY STATE ================= */
+function updateEmptyState() {
+    let list = document.getElementById("goalList");
+    let msg = document.getElementById("emptyMsg");
+
+    msg.style.display = list.children.length === 0 ? "block" : "none";
+}
+
+/* ================= INIT ================= */
+loadDefault();
+</script>
+
+</body>
